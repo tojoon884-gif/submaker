@@ -515,6 +515,7 @@ CMakeFiles/submaker.dir/src/mainwindow.cpp.o: \
  /home/joon/Qt/6.12.1/gcc_64/include/QtGui/qglyphrun.h \
  /home/joon/Qt/6.12.1/gcc_64/include/QtGui/qrawfont.h \
  /home/joon/Qt/6.12.1/gcc_64/include/QtGui/qfontdatabase.h \
+ /home/joon/Qt/6.12.1/gcc_64/include/QtCore/QCoreApplication \
  /home/joon/Qt/6.12.1/gcc_64/include/QtCore/QProcess \
  /home/joon/Qt/6.12.1/gcc_64/include/QtCore/qprocess.h \
  /home/joon/Qt/6.12.1/gcc_64/include/QtWidgets/QProgressBar \

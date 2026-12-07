@@ -20,6 +20,7 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPlainTextEdit>
+#include <QCoreApplication>
 #include <QProcess>
 #include <QProgressBar>
 #include <QPushButton>
@@ -193,7 +194,13 @@ void MainWindow::refreshModels() {
         model_->addItem(QString("%1  (%2 MB)").arg(name).arg(fi.size() / (1024 * 1024)), fi.absoluteFilePath());
     }
     if (model_->count() == 0) {
-        model_->addItem("No models found — run ./models/download-ggml-model.sh small.en", QString());
+        model_->addItem(
+#ifdef Q_OS_WIN
+            "No models found — run models\\download-ggml-model.cmd small.en"
+#else
+            "No models found — run ./models/download-ggml-model.sh small.en"
+#endif
+            , QString());
     } else {
         int idx = -1;
         for (int i = 0; i < model_->count(); ++i) {
@@ -236,11 +243,33 @@ void MainWindow::addFiles(const QStringList& paths) {
 QString MainWindow::whisperDir() const { return QDir::cleanPath(QDir::fromNativeSeparators(whisperDir_->text().trimmed())); }
 
 QString MainWindow::whisperCli() const {
-    for (const char* rel : {"/build/bin/whisper-cli", "/build/bin/main", "/whisper-cli", "/main"}) {
-        QFileInfo fi(whisperDir() + rel);
+#ifdef Q_OS_WIN
+    const QString exe = ".exe";
+#else
+    const QString exe;
+#endif
+    // build/bin/Release/ is where Visual Studio puts it; the folder root is the
+    // layout of the prebuilt Windows zip (whisper-bin-x64.zip).
+    for (const char* rel : {"/build/bin/whisper-cli", "/build/bin/Release/whisper-cli", "/whisper-cli",
+                            "/Release/whisper-cli", "/build/bin/main", "/build/bin/Release/main", "/main"}) {
+        QFileInfo fi(whisperDir() + rel + exe);
         if (fi.isFile() && fi.isExecutable()) return fi.absoluteFilePath();
     }
     return {};
+}
+
+// ffmpeg next to submaker(.exe), in the whisper.cpp folder, or on PATH.
+QString MainWindow::ffmpegPath() const {
+#ifdef Q_OS_WIN
+    const QString name = "ffmpeg.exe";
+#else
+    const QString name = "ffmpeg";
+#endif
+    for (const QString& dir : {QCoreApplication::applicationDirPath(), whisperDir()}) {
+        QFileInfo fi(dir + "/" + name);
+        if (fi.isFile()) return fi.absoluteFilePath();
+    }
+    return "ffmpeg";
 }
 
 QString MainWindow::modelPath() const { return model_->currentData().toString(); }
@@ -329,7 +358,12 @@ void MainWindow::startExtract() {
         if (e == QProcess::FailedToStart) {
             proc_->deleteLater();
             proc_ = nullptr;
+            #ifdef Q_OS_WIN
+            finishJob(Status::Failed, "could not start ffmpeg — install it with: winget install Gyan.FFmpeg "
+                                      "(or put ffmpeg.exe next to submaker.exe)");
+#else
             finishJob(Status::Failed, "could not start ffmpeg — install it with: sudo apt install ffmpeg");
+#endif
         }
     });
     connect(proc_, &QProcess::finished, this, [this](int code, QProcess::ExitStatus st) {
@@ -343,7 +377,7 @@ void MainWindow::startExtract() {
         }
         startTranscribe();
     });
-    proc_->start("ffmpeg", {"-hide_banner", "-nostdin", "-y", "-i", video, "-vn", "-ar", "16000", "-ac", "1",
+    proc_->start(ffmpegPath(), {"-hide_banner", "-nostdin", "-y", "-i", video, "-vn", "-ar", "16000", "-ac", "1",
                             "-c:a", "pcm_s16le", tmp_->filePath("audio.wav")});
 }
 

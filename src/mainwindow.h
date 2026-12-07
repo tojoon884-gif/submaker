@@ -40,6 +40,7 @@ private:
 
     QString whisperDir() const;
     QString whisperCli() const;
+    QString ffmpegPath() const;
     QString modelPath() const;
     QString language() const;
     QString outputBase(const QString& video) const;  // path without ".srt"

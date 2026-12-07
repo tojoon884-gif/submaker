@@ -37,4 +37,23 @@ Existing `.srt` files are skipped unless you tick **Overwrite**. **Cancel** stop
 ## Icon and menu entry
 
 The icon is built into the program (`icons/`). To add SubMaker to the Linux Mint menu with its icon, run `sudo cmake --install build`.
-# submaker
+
+## Windows
+
+SubMaker builds and runs on Windows 10/11 with the same code.
+
+1. Install Qt 6 (MSVC 2022 64-bit) with the Qt Online Installer, plus Visual Studio 2022 Build Tools and CMake.
+2. Install ffmpeg: `winget install Gyan.FFmpeg`. Or put `ffmpeg.exe` next to `submaker.exe` or in the whisper.cpp folder.
+3. Get whisper.cpp: download `whisper-bin-x64.zip` from https://github.com/ggml-org/whisper.cpp/releases and unzip it. Or build it with `cmake -B build && cmake --build build --config Release`.
+4. Download a model into its `models\` folder: `models\download-ggml-model.cmd small.en`. Or download `ggml-small.en.bin` from https://huggingface.co/ggerganov/whisper.cpp and put it in `models\`.
+5. Build SubMaker in the "x64 Native Tools Command Prompt for VS 2022":
+
+```bat
+cmake -B build -DCMAKE_PREFIX_PATH=C:\Qt\6.8.3\msvc2022_64
+cmake --build build --config Release
+C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe build\Release\submaker.exe
+build\Release\submaker.exe
+```
+
+In SubMaker, set **whisper.cpp folder** to the folder that has `whisper-cli.exe` and `models\`.
+
