@@ -1,5 +1,0 @@
-# Hashes of file build rules.
-ab6bc7b81a055a530affa20f8f4b0830 .qt/rcc/qrc_icons.cpp
-c1de049a64e647bb862e72b670649311 CMakeFiles/submaker_autogen
-c1de049a64e647bb862e72b670649311 CMakeFiles/submaker_autogen_timestamp_deps
-e7bee7a0c5489bb5049bd5c712046e21 submaker_autogen/timestamp
