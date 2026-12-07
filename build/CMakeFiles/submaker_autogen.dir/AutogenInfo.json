@@ -471,7 +471,11 @@
 		"/home/joon/Qt/6.12.1/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsMacros.cmake",
 		"/home/joon/Qt/6.12.1/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsPlugins.cmake",
 		"/home/joon/Qt/6.12.1/gcc_64/lib/cmake/Qt6Widgets/Qt6WidgetsVersionlessAliasTargets.cmake",
-		"/home/joon/Qt/6.12.1/gcc_64/lib/cmake/Qt6Core/Qt6CoreConfigureFileTemplate.in"
+		"/home/joon/Qt/6.12.1/gcc_64/lib/cmake/Qt6Core/Qt6CoreConfigureFileTemplate.in",
+		"/usr/share/cmake-3.28/Modules/CPack.cmake",
+		"/usr/share/cmake-3.28/Modules/CPackComponent.cmake",
+		"/usr/share/cmake-3.28/Templates/CPackConfig.cmake.in",
+		"/usr/share/cmake-3.28/Templates/CPackConfig.cmake.in"
 	],
 	"CMAKE_SOURCE_DIR" : "/home/joon/project/english_practice/SubMaker",
 	"DEP_FILE" : "/home/joon/project/english_practice/SubMaker/build/submaker_autogen/deps",

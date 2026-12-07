@@ -1,0 +1,56 @@
+name: Windows build
+
+# Builds SubMaker for Windows and uploads SubMaker-windows-x64.zip.
+# Run it by hand (Actions tab -> Windows build -> Run workflow) or push a tag such as v0.1,
+# which also attaches the zip to the GitHub release.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Set up Visual Studio compiler
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Collect submaker.exe with Qt DLLs
+        run: |
+          New-Item -ItemType Directory -Force dist/SubMaker | Out-Null
+          Copy-Item build/submaker.exe dist/SubMaker/
+          Copy-Item README.md dist/SubMaker/
+          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations --compiler-runtime dist/SubMaker/submaker.exe
+          Get-ChildItem -Recurse dist/SubMaker | Select-Object FullName
+
+      - name: Zip
+        run: Compress-Archive -Path dist/SubMaker -DestinationPath SubMaker-windows-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SubMaker-windows-x64
+          path: SubMaker-windows-x64.zip
+
+      - name: Attach to GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SubMaker-windows-x64.zip

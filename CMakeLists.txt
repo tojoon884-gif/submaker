@@ -5,6 +5,10 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
+# The sources contain UTF-8 text (—, …). Without /utf-8, Visual Studio reads them in the
+# system code page (CP949 on Korean Windows) and those strings come out garbled.
+add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
+
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
 add_executable(submaker src/main.cpp src/mainwindow.cpp src/mainwindow.h)
@@ -29,4 +33,30 @@ if(UNIX AND NOT APPLE)
         install(FILES icons/submaker-${size}.png
                 DESTINATION share/icons/hicolor/${size}x${size}/apps RENAME submaker.png)
     endforeach()
+endif()
+
+# ---------------------------------------------------------------------------
+# Debian / Ubuntu / Linux Mint package:
+#   cmake -B build-deb -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+#   cmake --build build-deb && cpack --config build-deb/CPackConfig.cmake -B dist
+# Result: dist/submaker_<version>_amd64.deb  ->  sudo apt install ./dist/submaker_*.deb
+# ---------------------------------------------------------------------------
+if(UNIX AND NOT APPLE)
+    set(CPACK_GENERATOR "DEB")
+    set(CPACK_PACKAGE_NAME "submaker")
+    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+    set(CPACK_PACKAGE_CONTACT "Wonjoon Choi <tojoon884@gmail.com>")
+    set(CPACK_PACKAGE_VENDOR "Wonjoon Choi")
+    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Make .srt subtitles from videos with whisper.cpp")
+    set(CPACK_PACKAGE_DESCRIPTION
+        "SubMaker is a small GUI for whisper.cpp. Pick one or more videos and it writes a .srt\n subtitle file next to each one. whisper.cpp and a model are downloaded separately.")
+    set(CPACK_STRIP_FILES TRUE)
+    set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
+    set(CPACK_DEBIAN_PACKAGE_SECTION "video")
+    set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
+    set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/tojoon884-gif/submaker")
+    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)   # Qt library dependencies are found automatically
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "ffmpeg")
+    set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)  # submaker_<version>_<arch>.deb
+    include(CPack)
 endif()

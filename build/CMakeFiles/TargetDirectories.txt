@@ -1,5 +1,7 @@
 /home/joon/project/english_practice/SubMaker/build/CMakeFiles/submaker.dir
 /home/joon/project/english_practice/SubMaker/build/CMakeFiles/submaker_other_files.dir
+/home/joon/project/english_practice/SubMaker/build/CMakeFiles/package.dir
+/home/joon/project/english_practice/SubMaker/build/CMakeFiles/package_source.dir
 /home/joon/project/english_practice/SubMaker/build/CMakeFiles/edit_cache.dir
 /home/joon/project/english_practice/SubMaker/build/CMakeFiles/rebuild_cache.dir
 /home/joon/project/english_practice/SubMaker/build/CMakeFiles/list_install_components.dir
