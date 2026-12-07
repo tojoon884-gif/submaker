@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SubMaker
+Comment=Make subtitles for videos with whisper.cpp
+Exec=submaker %F
+Icon=submaker
+Terminal=false
+Categories=AudioVideo;Video;Utility;
+MimeType=video/mp4;video/x-matroska;video/x-msvideo;video/quicktime;video/webm;

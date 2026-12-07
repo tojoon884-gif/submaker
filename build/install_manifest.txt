@@ -1,0 +1,10 @@
+/usr/local/bin/submaker
+/usr/local/share/applications/submaker.desktop
+/usr/local/share/icons/hicolor/scalable/apps/submaker.svg
+/usr/local/share/icons/hicolor/16x16/apps/submaker.png
+/usr/local/share/icons/hicolor/32x32/apps/submaker.png
+/usr/local/share/icons/hicolor/48x48/apps/submaker.png
+/usr/local/share/icons/hicolor/64x64/apps/submaker.png
+/usr/local/share/icons/hicolor/128x128/apps/submaker.png
+/usr/local/share/icons/hicolor/256x256/apps/submaker.png
+/usr/local/share/icons/hicolor/512x512/apps/submaker.png

@@ -1,0 +1,12 @@
+<RCC>
+  <qresource prefix="/">
+    <file alias="icons/submaker-16.png">/home/joon/project/english_practice/SubMaker/icons/submaker-16.png</file>
+    <file alias="icons/submaker-32.png">/home/joon/project/english_practice/SubMaker/icons/submaker-32.png</file>
+    <file alias="icons/submaker-48.png">/home/joon/project/english_practice/SubMaker/icons/submaker-48.png</file>
+    <file alias="icons/submaker-64.png">/home/joon/project/english_practice/SubMaker/icons/submaker-64.png</file>
+    <file alias="icons/submaker-128.png">/home/joon/project/english_practice/SubMaker/icons/submaker-128.png</file>
+    <file alias="icons/submaker-256.png">/home/joon/project/english_practice/SubMaker/icons/submaker-256.png</file>
+    <file alias="icons/submaker-512.png">/home/joon/project/english_practice/SubMaker/icons/submaker-512.png</file>
+  </qresource>
+</RCC>
+
