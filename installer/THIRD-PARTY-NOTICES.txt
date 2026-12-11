@@ -1,0 +1,37 @@
+SubMaker installer - third-party software
+=========================================
+
+This installer contains SubMaker and the following programs made by others.
+Each keeps its own license. The license texts are installed in the "licenses"
+folder inside the SubMaker installation folder.
+
+whisper.cpp (speech recognition)
+  Copyright (c) 2023-2026 The ggml authors. MIT License.
+  https://github.com/ggml-org/whisper.cpp
+  Installed in: whisper\  (whisper-cli.exe, whisper.dll, ggml*.dll)
+
+Whisper models (downloaded during setup, not part of this installer)
+  OpenAI Whisper models, MIT License, converted to ggml format by the whisper.cpp project.
+  https://huggingface.co/ggerganov/whisper.cpp
+
+FFmpeg (audio extraction)
+  FFmpeg is licensed under the GNU General Public License version 3 in this build
+  ("full" build by Gyan Doshi, https://www.gyan.dev/ffmpeg/builds/).
+  The complete source code is available from https://ffmpeg.org/download.html and,
+  for this exact build, from https://www.gyan.dev/ffmpeg/builds/ .
+  Installed as: ffmpeg.exe. SubMaker runs it as a separate program.
+
+Qt 6 (user interface)
+  Copyright (C) The Qt Company Ltd. and other contributors.
+  Used under the GNU Lesser General Public License version 3 (LGPLv3).
+  Qt is linked dynamically (Qt6*.dll), so you may replace these DLLs with your own build.
+  Source code: https://download.qt.io/official_releases/qt/
+
+NVIDIA CUDA runtime (optional "NVIDIA GPU acceleration" component)
+  cudart64_12.dll, cublas64_12.dll, cublasLt64_12.dll
+  Copyright (c) NVIDIA Corporation. Redistributed under the NVIDIA CUDA Toolkit
+  End User License Agreement (redistributable components), included as
+  licenses\NVIDIA-CUDA-EULA.txt. https://docs.nvidia.com/cuda/eula/
+
+Microsoft Visual C++ Redistributable
+  Installed by setup if needed. Copyright (c) Microsoft Corporation.
