@@ -47,7 +47,7 @@ Name: "custom"; Description: "Custom"; Flags: iscustom
 
 [Components]
 Name: "main"; Description: "SubMaker, whisper.cpp (CPU) and ffmpeg"; Types: full custom; Flags: fixed
-Name: "nvidia"; Description: "NVIDIA GPU acceleration (CUDA, about 600 MB; GTX 900 series or newer)"; Types: full
+Name: "nvidia"; Description: "NVIDIA GPU acceleration (CUDA, 1.2 GB; GTX 900 series or newer)"; Types: full
 Name: "models"; Description: "Whisper speech models (downloaded during setup)"; Types: full
 Name: "models\small"; Description: "small.en: English, good balance of speed and accuracy (466 MB)"; Types: full; ExtraDiskSpaceRequired: 487614201
 Name: "models\medium"; Description: "medium.en: English, more accurate, about 3x slower (1.5 GB)"; ExtraDiskSpaceRequired: 1533774781
