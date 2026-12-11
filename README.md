@@ -13,7 +13,7 @@ Ready-made builds are on the [latest release](https://github.com/tojoon884-gif/s
   - **Models**, downloaded during setup: `small.en` (466 MB, ticked by default) and `medium.en` (1.5 GB).
 
   The installer isn't signed, so if Windows says "Windows protected your PC", click **More info → Run anyway**.
-- **Windows 10/11, SubMaker only:** download `SubMaker-windows-x64.zip` if you already have whisper.cpp and ffmpeg. See [Windows](#windows).
+- **Windows 10/11, SubMaker only:** download `SubMaker-windows-x64.zip` if you already have whisper.cpp and ffmpeg. See [Use the zip or your own whisper.cpp](#use-the-zip-or-your-own-whispercpp).
 - **Linux Mint 22 / Ubuntu 24.04:** download `submaker_<version>_amd64.deb`, then run `sudo apt install ./submaker_*.deb`. You also need ffmpeg and whisper.cpp, as described under [Build](#build).
 
 ## Build
@@ -52,13 +52,38 @@ The icon is built into the program (`icons/`). To add SubMaker to the Linux Mint
 
 ## Windows
 
-SubMaker builds and runs on Windows 10/11 with the same code.
+### Install
+
+Run `SubMaker-Setup-<version>.exe` from the [latest release](https://github.com/tojoon884-gif/submaker/releases/latest). Setup asks for administrator rights, then installs to `C:\Program Files\SubMaker`:
+
+| Part | Where | Component in setup |
+|---|---|---|
+| SubMaker and Qt | `submaker.exe` and DLLs | always |
+| ffmpeg | `ffmpeg.exe` | always |
+| whisper.cpp for the CPU | `whisper\whisper-cli.exe` and `ggml-cpu-*.dll` (the best one for your processor is picked automatically) | always |
+| NVIDIA GPU acceleration (1.2 GB) | `whisper\ggml-cuda.dll` and the CUDA 12 runtime | **NVIDIA GPU acceleration**, ticked when an NVIDIA driver is installed |
+| Models | `whisper\models\ggml-small.en.bin`, `ggml-medium.en.bin` | **small.en** (466 MB, ticked) and **medium.en** (1.5 GB), downloaded during setup |
+
+Setup points SubMaker's **whisper.cpp folder** at `C:\Program Files\SubMaker\whisper`, so you can start right away: open SubMaker from the Start menu, add videos, and click **Generate subtitles**. If SubMaker was already set up with a working whisper.cpp folder of your own, setup keeps that setting.
+
+- **The SmartScreen warning:** the installer isn't signed, so Windows may say "Windows protected your PC". Click **More info → Run anyway**.
+- **NVIDIA:** whisper uses the GPU when the card and driver support it, and the CPU otherwise. You need a GTX 900 series card or newer, and an NVIDIA driver of version 560 or later. The GPU part is about 5× faster than the CPU.
+- **More models:** download another `ggml-*.bin` from [Hugging Face](https://huggingface.co/ggerganov/whisper.cpp) into `C:\Program Files\SubMaker\whisper\models` (this needs administrator rights), then click **Rescan** in SubMaker. You can also run setup again and tick another model.
+- **Changing or removing it:** run setup again to add or remove parts, or uninstall SubMaker in **Settings → Apps**. Uninstalling deletes the `models` folder, including models you added yourself, but keeps your settings.
+
+### Use the zip or your own whisper.cpp
+
+`SubMaker-windows-x64.zip` contains SubMaker only. To use it, or a SubMaker you built yourself:
+
+1. Install ffmpeg: `winget install Gyan.FFmpeg`. Or put `ffmpeg.exe` next to `submaker.exe` or in the whisper.cpp folder.
+2. Get whisper.cpp: download `whisper-bin-x64.zip` from https://github.com/ggml-org/whisper.cpp/releases and unzip it. Or build it with `cmake -B build && cmake --build build --config Release`.
+3. Download a model into its `models\` folder: `models\download-ggml-model.cmd small.en`. Or download `ggml-small.en.bin` from https://huggingface.co/ggerganov/whisper.cpp and put it in `models\`.
+4. In SubMaker, set **whisper.cpp folder** to the folder that has `whisper-cli.exe` and `models\`.
+
+### Build from source
 
 1. Install Qt 6 (MSVC 2022 64-bit) with the Qt Online Installer, plus Visual Studio 2022 Build Tools and CMake.
-2. Install ffmpeg: `winget install Gyan.FFmpeg`. Or put `ffmpeg.exe` next to `submaker.exe` or in the whisper.cpp folder.
-3. Get whisper.cpp: download `whisper-bin-x64.zip` from https://github.com/ggml-org/whisper.cpp/releases and unzip it. Or build it with `cmake -B build && cmake --build build --config Release`.
-4. Download a model into its `models\` folder: `models\download-ggml-model.cmd small.en`. Or download `ggml-small.en.bin` from https://huggingface.co/ggerganov/whisper.cpp and put it in `models\`.
-5. Build SubMaker in the "x64 Native Tools Command Prompt for VS 2022":
+2. Build SubMaker in the "x64 Native Tools Command Prompt for VS 2022":
 
 ```bat
 cmake -B build -DCMAKE_PREFIX_PATH=C:\Qt\6.8.3\msvc2022_64
@@ -67,7 +92,31 @@ C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe build\Release\submaker.exe
 build\Release\submaker.exe
 ```
 
-In SubMaker, set **whisper.cpp folder** to the folder that has `whisper-cli.exe` and `models\`.
+Then set up ffmpeg, whisper.cpp and a model as in [Use the zip or your own whisper.cpp](#use-the-zip-or-your-own-whispercpp).
 
-**Windows installer:** `installer\build-whisper.cmd` builds whisper.cpp so it runs on any PC (all CPU variants plus CUDA 12 for NVIDIA cards), and `installer\make-installer.ps1` builds `SubMaker-Setup-<version>.exe` with Inno Setup. The script's header lists what to download first.
+### Build the installer
+
+The installer is built in two steps. You need:
+- Visual Studio 2022 Build Tools with C++ and CMake
+- the NVIDIA CUDA Toolkit **12.x**: CUDA 13 no longer supports GTX 900 and GTX 10 series cards
+- [Inno Setup](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`)
+
+1. Build whisper.cpp so it runs on any PC:
+
+   ```powershell
+   installer\build-whisper.cmd <whisper.cpp source folder>
+   ```
+
+   - **Output:** the result goes to `<whisper.cpp source folder>\build-dist\bin`.
+   - **What it builds:** a `ggml-cpu-*.dll` for each processor generation, and CUDA code for NVIDIA cards from the GTX 900 series to the RTX 40 series. Newer cards, such as the RTX 50 series, compile that CUDA code for themselves the first time it runs.
+   - **Time:** compiling the CUDA part takes one to two hours.
+2. Collect everything and compile `installer\SubMaker.iss`:
+
+   ```powershell
+   .\installer\make-installer.ps1 -SubMakerDir <unzipped release>\SubMaker -WhisperSrc <whisper.cpp source folder> -Version 0.1
+   ```
+
+   It takes ffmpeg from `winget install Gyan.FFmpeg` and the CUDA runtime from the CUDA Toolkit. The script's header lists everything it needs.
+
+The result is `installer\Output\SubMaker-Setup-<version>.exe`. Upload it to the release with `gh release upload v<version> installer\Output\SubMaker-Setup-<version>.exe`.
 
