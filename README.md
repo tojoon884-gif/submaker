@@ -34,8 +34,10 @@ You also need:
 
 1. **Add videos…**, or drop video files or a whole folder onto the window.
 2. Check the **whisper.cpp folder**. SubMaker finds `build/bin/whisper-cli` there and lists the models in `models/`.
-3. Pick a **model**:
-   - `small.en` is a good balance of speed and accuracy.
+3. Pick a **model**. SubMaker picks `large-v3-turbo-q5_0` if it is in `models/` (else `small.en`):
+   - `large-v3-turbo-q5_0` is the most accurate and still fast: large-v3 accuracy at roughly medium speed, in a
+     574 MB file. It understands every language. Get it with `download-ggml-model large-v3-turbo-q5_0`.
+   - `small.en` is a good balance of speed and accuracy on slower computers.
    - `medium.en` is more accurate but about 3× slower.
    - `*.en` models only understand English. Pick a multilingual model (for example `small`) for other languages.
 4. Click **Generate subtitles**. Transcribed lines appear in the log as whisper works.
@@ -78,7 +80,8 @@ Setup points SubMaker's **whisper.cpp folder** at `C:\Program Files\SubMaker\whi
 1. Install ffmpeg: `winget install Gyan.FFmpeg`. Or put `ffmpeg.exe` next to `submaker.exe` or in the whisper.cpp folder.
 2. Get whisper.cpp: download `whisper-bin-x64.zip` from https://github.com/ggml-org/whisper.cpp/releases and unzip it. Or build it with `cmake -B build && cmake --build build --config Release`.
 3. Download a model into its `models\` folder: `models\download-ggml-model.cmd small.en`. Or download `ggml-small.en.bin` from https://huggingface.co/ggerganov/whisper.cpp and put it in `models\`.
-4. In SubMaker, set **whisper.cpp folder** to the folder that has `whisper-cli.exe` and `models\`.
+4. SubMaker looks in `C:\whisper.cpp` by default. If yours is elsewhere, set **whisper.cpp folder** to the folder
+   that has `whisper-cli.exe` and `models\`.
 
 ### Build from source
 

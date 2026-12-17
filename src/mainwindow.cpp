@@ -162,10 +162,29 @@ void MainWindow::buildUi() {
     resize(820, 760);
 }
 
+// The model SubMaker picks when none was chosen yet (falls back to small.en if it isn't there).
+static const char* const kDefaultModel = "ggml-large-v3-turbo-q5_0.bin";
+
+static QString defaultWhisperDir() {
+#ifdef Q_OS_WIN
+    return "C:/whisper.cpp";
+#else
+    return QDir::homePath() + "/project/english_practice/whisper.cpp";
+#endif
+}
+
 void MainWindow::loadSettings() {
     QSettings s;
-    whisperDir_->setText(
-        s.value("whisperDir", QDir::homePath() + "/project/english_practice/whisper.cpp").toString());
+    // Settings version 2 moved to the large-v3-turbo model (and C:\whisper.cpp on Windows):
+    // switch to them once, then remember the user's own choices as before.
+    if (s.value("settingsVersion", 1).toInt() < 2) {
+        if (QFileInfo(defaultWhisperDir() + "/models/" + kDefaultModel).isFile()) {
+            s.setValue("whisperDir", defaultWhisperDir());
+            s.setValue("model", kDefaultModel);
+        }
+        s.setValue("settingsVersion", 2);
+    }
+    whisperDir_->setText(QDir::toNativeSeparators(s.value("whisperDir", defaultWhisperDir()).toString()));
     threads_->setValue(s.value("threads", std::min(4, QThread::idealThreadCount())).toInt());
     overwrite_->setChecked(s.value("overwrite", false).toBool());
     int li = lang_->findData(s.value("language", "en").toString());
@@ -185,7 +204,7 @@ void MainWindow::saveSettings() {
 
 void MainWindow::refreshModels() {
     const QString want = model_->count() ? QFileInfo(model_->currentData().toString()).fileName()
-                                         : QSettings().value("model").toString();
+                                         : QSettings().value("model", kDefaultModel).toString();
     model_->clear();
     const QDir dir(whisperDir() + "/models");
     for (const QFileInfo& fi : dir.entryInfoList({"ggml-*.bin"}, QDir::Files, QDir::Name)) {
@@ -202,12 +221,15 @@ void MainWindow::refreshModels() {
 #endif
             , QString());
     } else {
-        int idx = -1;
+        // The remembered model; else large-v3-turbo-q5_0; else small.en; else the first one.
+        int idx = -1, fallback = -1;
         for (int i = 0; i < model_->count(); ++i) {
             const QString f = QFileInfo(model_->itemData(i).toString()).fileName();
             if (f == want) { idx = i; break; }
-            if (idx < 0 && f.contains("small.en")) idx = i;
+            if (f == kDefaultModel) fallback = i;
+            else if (fallback < 0 && f.contains("small.en")) fallback = i;
         }
+        if (idx < 0) idx = fallback;
         model_->setCurrentIndex(idx < 0 ? 0 : idx);
     }
     updateLanguageBox();
