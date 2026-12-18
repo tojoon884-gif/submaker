@@ -15,20 +15,23 @@ param(
     [Parameter(Mandatory)] [string] $WhisperSrc,    # whisper.cpp source with build-dist\ from build-whisper.cmd
     [string] $FfmpegDir = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Gyan.FFmpeg*\ffmpeg-*" -Directory |
                            Sort-Object Name | Select-Object -Last 1).FullName,
-    [string] $CudaDir = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.6",
-    [string] $Version = "0.1"
+    [string] $CudaDir = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.5",
+    [string] $Version = "0.2"
 )
 $ErrorActionPreference = "Stop"
 $here = $PSScriptRoot
 $stage = Join-Path $here "stage"
 $whisperBin = Join-Path $WhisperSrc "build-dist\bin"
+# CUDA 13 keeps its DLLs in bin\x64, CUDA 12 in bin
+$cudaBin = @("$CudaDir\bin\x64", "$CudaDir\bin") | Where-Object { Test-Path "$_\cudart64_13.dll" } | Select-Object -First 1
+if (-not $cudaBin) { $cudaBin = "$CudaDir\bin" }
 
 function Assert-Path($p, $what) { if (-not (Test-Path $p)) { throw "$what not found: $p" } }
 Assert-Path "$SubMakerDir\submaker.exe" "SubMaker"
 Assert-Path "$whisperBin\whisper-cli.exe" "whisper.cpp build (run build-whisper.cmd)"
 Assert-Path "$whisperBin\ggml-cuda.dll" "whisper.cpp CUDA backend"
 Assert-Path "$FfmpegDir\bin\ffmpeg.exe" "ffmpeg (winget install Gyan.FFmpeg)"
-Assert-Path "$CudaDir\bin\cudart64_12.dll" "CUDA 12 runtime"
+Assert-Path "$cudaBin\cudart64_13.dll" "CUDA 13 runtime"
 Assert-Path "$CudaDir\LICENSE" "CUDA license (NVIDIA EULA)"
 
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
@@ -43,7 +46,7 @@ Copy-Item "$FfmpegDir\bin\ffmpeg.exe" "$stage\app"
 Copy-Item "$whisperBin\whisper-cli.exe", "$whisperBin\whisper.dll", "$whisperBin\ggml.dll", "$whisperBin\ggml-base.dll" "$stage\whisper"
 Copy-Item "$whisperBin\ggml-cpu-*.dll" "$stage\whisper"
 Copy-Item "$whisperBin\ggml-cuda.dll" "$stage\whisper-cuda"
-Copy-Item "$CudaDir\bin\cudart64_12.dll", "$CudaDir\bin\cublas64_12.dll", "$CudaDir\bin\cublasLt64_12.dll" "$stage\whisper-cuda"
+Copy-Item "$cudaBin\cudart64_13.dll", "$cudaBin\cublas64_13.dll", "$cudaBin\cublasLt64_13.dll" "$stage\whisper-cuda"
 
 # Licenses
 Copy-Item "$here\THIRD-PARTY-NOTICES.txt" "$stage\licenses"

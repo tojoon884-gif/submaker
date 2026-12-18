@@ -47,8 +47,9 @@ Name: "custom"; Description: "Custom"; Flags: iscustom
 
 [Components]
 Name: "main"; Description: "SubMaker, whisper.cpp (CPU) and ffmpeg"; Types: full custom; Flags: fixed
-Name: "nvidia"; Description: "NVIDIA GPU acceleration (CUDA, 1.2 GB; GTX 900 series or newer)"; Types: full
+Name: "nvidia"; Description: "NVIDIA GPU acceleration (CUDA, 650 MB; GTX 16 / RTX 20 series or newer)"; Types: full
 Name: "models"; Description: "Whisper speech models (downloaded during setup)"; Types: full
+Name: "models\turbo"; Description: "large-v3-turbo: every language, most accurate, fast with NVIDIA (574 MB)"; Types: full; ExtraDiskSpaceRequired: 574041195
 Name: "models\small"; Description: "small.en: English, good balance of speed and accuracy (466 MB)"; Types: full; ExtraDiskSpaceRequired: 487614201
 Name: "models\medium"; Description: "medium.en: English, more accurate, about 3x slower (1.5 GB)"; ExtraDiskSpaceRequired: 1533774781
 
@@ -63,6 +64,7 @@ Source: "{#Stage}\licenses\*"; DestDir: "{app}\licenses"; Components: main; Flag
 Source: "{#Stage}\whisper\*"; DestDir: "{app}\whisper"; Components: main; Flags: ignoreversion
 Source: "{#Stage}\whisper-cuda\*"; DestDir: "{app}\whisper"; Components: nvidia; Flags: ignoreversion
 ; Models, downloaded into {tmp} on the Ready page (see [Code])
+Source: "{tmp}\ggml-large-v3-turbo-q5_0.bin"; DestDir: "{app}\whisper\models"; Components: models\turbo; Flags: external ignoreversion skipifsourcedoesntexist
 Source: "{tmp}\ggml-small.en.bin"; DestDir: "{app}\whisper\models"; Components: models\small; Flags: external ignoreversion skipifsourcedoesntexist
 Source: "{tmp}\ggml-medium.en.bin"; DestDir: "{app}\whisper\models"; Components: models\medium; Flags: external ignoreversion skipifsourcedoesntexist
 ; Visual C++ runtime, needed by Qt and whisper.cpp
@@ -106,9 +108,12 @@ end;
 procedure InitializeWizard;
 begin
   DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), SetupMessage(msgPreparingDesc), @OnDownloadProgress);
-  // No NVIDIA driver on this PC: leave the CUDA component off by default.
-  if not FileExists(ExpandConstant('{sys}\nvcuda.dll')) then
-    WizardSelectComponents('!nvidia');
+  // With an NVIDIA driver: the GPU part and the large-v3-turbo model.
+  // Without one: no GPU part, and small.en, which is much faster on the CPU alone.
+  if FileExists(ExpandConstant('{sys}\nvcuda.dll')) then
+    WizardSelectComponents('!models\small')
+  else
+    WizardSelectComponents('!nvidia,!models\turbo');
 end;
 
 // True when this model is already installed with the right size, so it isn't downloaded again.
@@ -131,6 +136,7 @@ begin
   if CurPageID <> wpReady then Exit;
 
   DownloadPage.Clear;
+  AddModel('models\turbo', 'ggml-large-v3-turbo-q5_0.bin', 574041195, '394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2');
   AddModel('models\small', 'ggml-small.en.bin', 487614201, 'c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d');
   AddModel('models\medium', 'ggml-medium.en.bin', 1533774781, 'cc37e93478338ec7700281a7ac30a10128929eb8f427dda2e865faa8f6da4356');
 

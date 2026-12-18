@@ -28,7 +28,7 @@ Qt 6 (user interface)
   Source code: https://download.qt.io/official_releases/qt/
 
 NVIDIA CUDA runtime (optional "NVIDIA GPU acceleration" component)
-  cudart64_12.dll, cublas64_12.dll, cublasLt64_12.dll
+  cudart64_13.dll, cublas64_13.dll, cublasLt64_13.dll
   Copyright (c) NVIDIA Corporation. Redistributed under the NVIDIA CUDA Toolkit
   End User License Agreement (redistributable components), included as
   licenses\NVIDIA-CUDA-EULA.txt. https://docs.nvidia.com/cuda/eula/
